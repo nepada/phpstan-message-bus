@@ -30,7 +30,6 @@ parameters:
             - PHPStan\DependencyInjection\MissingServiceException
 
     excludePaths:
-        - tests/temp/*
         - tests/MessageBus/Fixtures/*
 
     ignoreErrors:
