@@ -3,6 +3,9 @@ declare(strict_types = 1);
 
 namespace NepadaTests\PHPStan\MessageBus;
 
+use Composer\InstalledVersions;
+use Composer\Semver\VersionParser;
+use PHPStan\Rules\Comparison\ConstantConditionInTraitHelper;
 use PHPStan\Rules\Exceptions\CatchWithUnthrownExceptionRule;
 use PHPStan\Rules\Exceptions\DefaultExceptionTypeResolver;
 use PHPStan\Rules\Rule;
@@ -15,14 +18,21 @@ class CatchWithUnthrownExceptionRuleTest extends DynamicExtensionsRuleTestCase
 
     protected function getRule(): Rule
     {
+        $exceptionTypeResolver = new DefaultExceptionTypeResolver(
+            $this->createReflectionProvider(),
+            [],
+            [],
+            [],
+            [],
+        );
+
+        if (InstalledVersions::satisfies(new VersionParser(), 'phpstan/phpstan', '<2.3.6')) {
+            return new CatchWithUnthrownExceptionRule($exceptionTypeResolver, true);
+        }
+
         return new CatchWithUnthrownExceptionRule(
-            new DefaultExceptionTypeResolver(
-                $this->createReflectionProvider(),
-                [],
-                [],
-                [],
-                [],
-            ),
+            $exceptionTypeResolver,
+            self::getContainer()->getByType(ConstantConditionInTraitHelper::class),
             true,
         );
     }
